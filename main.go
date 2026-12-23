@@ -1,5 +1,33 @@
 package main
 
 func main() {
-	startRepl()
+	cfg := config{
+		commands: map[string]cliCommand{
+			"exit": {
+				name:        "exit",
+				description: "Exit the Pokedex",
+				callback:    commandExit,
+			},
+			"help": {
+				name:        "help",
+				description: "Displays a help message",
+				callback:    commandHelp,
+			},
+			"map": {
+				name:        "map",
+				description: "Displays the next 20 locations",
+				callback:    commandMap,
+			},
+			"mapb": {
+				name:        "mapb",
+				description: "Displays the previous 20 locations",
+				callback:    commandMapb,
+			},
+		},
+		maps: mapURLs{
+			nextURL:     "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20",
+			previousURL: "",
+		},
+	}
+	startRepl(&cfg)
 }
