@@ -1,8 +1,8 @@
 package main
 
 import (
-	"testing"
 	"fmt"
+	"testing"
 )
 
 func TestCleanInput(t *testing.T) {
@@ -23,7 +23,6 @@ func TestCleanInput(t *testing.T) {
 			expected: []string{"muhammad", "saad", "mateen"},
 		},
 	}
-
 
 	for _, c := range cases {
 		actual := cleanInput(c.input)
