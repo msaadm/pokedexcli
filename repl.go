@@ -35,7 +35,7 @@ func cleanInput(text string) []string {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, string) error
 }
 
 func startRepl(cfg *config) {
@@ -54,12 +54,17 @@ func startRepl(cfg *config) {
 		}
 
 		cmdName := cleanCmd[0]
+		var str string
+		if len(cleanCmd) > 1 {
+			str = cleanCmd[1]
+		}
+
 		command, exists := cfg.commands[cmdName]
 
 		if !exists {
 			fmt.Println("Unknown command")
 		} else {
-			err := command.callback(cfg)
+			err := command.callback(cfg, str)
 			if err != nil {
 				fmt.Println(err)
 			}

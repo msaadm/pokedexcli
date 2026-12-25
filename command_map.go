@@ -20,16 +20,15 @@ type mapsResponse struct {
 	Results     []mapResult `json:"results"`
 }
 
-func fetchAPI(mapsURL string, cfg *config) error {
-	data, ok := cfg.cache.Get(mapsURL)
-	var maps mapsResponse
+func fetchAPI(url string, cfg *config, target any) error {
+	data, ok := cfg.cache.Get(url)
 
 	if ok {
-		if err := json.Unmarshal(data, &maps); err != nil {
+		if err := json.Unmarshal(data, target); err != nil {
 			return err
 		}
 	} else {
-		res, err := http.Get(mapsURL)
+		res, err := http.Get(url)
 		if err != nil {
 			return err
 		}
@@ -44,13 +43,17 @@ func fetchAPI(mapsURL string, cfg *config) error {
 			return err
 		}
 
-		if err := json.Unmarshal(body, &maps); err != nil {
+		if err := json.Unmarshal(body, target); err != nil {
 			return err
 		}
 
-		cfg.cache.Add(mapsURL, body)
+		cfg.cache.Add(url, body)
 	}
 
+	return nil
+}
+
+func printMaps(maps mapsResponse, cfg *config) error {
 	cfg.maps.nextURL = maps.NextURL
 	cfg.maps.previousURL = maps.PreviousURL
 
@@ -61,11 +64,18 @@ func fetchAPI(mapsURL string, cfg *config) error {
 	return nil
 }
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, _ string) error {
 	mapsURL := cfg.maps.nextURL
 	if mapsURL == "" {
 		return errors.New("No more next maps")
 	}
 
-	return fetchAPI(mapsURL, cfg)
+	var maps mapsResponse
+
+	err := fetchAPI(mapsURL, cfg, &maps)
+	if err != nil {
+		return err
+	}
+
+	return printMaps(maps, cfg)
 }

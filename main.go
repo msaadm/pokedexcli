@@ -29,6 +29,11 @@ func main() {
 				description: "Displays the previous 20 locations",
 				callback:    commandMapb,
 			},
+			"explore": {
+				name:        "explore",
+				description: "Displays the area pokemons",
+				callback:    commandExplore,
+			},
 		},
 		maps: mapURLs{
 			nextURL:     "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20",
