@@ -1,5 +1,11 @@
 package main
 
+import (
+	"time"
+
+	"github.com/msaadm/pokedexcli/internal/pokecache"
+)
+
 func main() {
 	cfg := config{
 		commands: map[string]cliCommand{
@@ -28,6 +34,7 @@ func main() {
 			nextURL:     "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20",
 			previousURL: "",
 		},
+		cache: pokecache.NewCache(5 * time.Minute),
 	}
 	startRepl(&cfg)
 }

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/msaadm/pokedexcli/internal/pokecache"
 )
 
 type mapURLs struct {
@@ -15,6 +17,7 @@ type mapURLs struct {
 type config struct {
 	commands map[string]cliCommand
 	maps     mapURLs
+	cache    *pokecache.Cache
 }
 
 func cleanInput(text string) []string {
@@ -41,6 +44,9 @@ func startRepl(cfg *config) {
 	for {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
+		if err := scanner.Err(); err != nil {
+			fmt.Println(err)
+		}
 		cmdText := scanner.Text()
 		cleanCmd := cleanInput(cmdText)
 		if len(cleanCmd) == 0 {

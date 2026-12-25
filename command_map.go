@@ -20,27 +20,35 @@ type mapsResponse struct {
 	Results     []mapResult `json:"results"`
 }
 
-func commandMap(cfg *config) error {
-	mapsURL := cfg.maps.nextURL
-	if mapsURL == "" {
-		return errors.New("No more next maps")
-	}
-
-	res, err := http.Get(mapsURL)
-	if err != nil {
-		return err
-	}
-	defer res.Body.Close()
-
+func fetchAPI(mapsURL string, cfg *config) error {
+	data, ok := cfg.cache.Get(mapsURL)
 	var maps mapsResponse
 
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return err
-	}
+	if ok {
+		if err := json.Unmarshal(data, &maps); err != nil {
+			return err
+		}
+	} else {
+		res, err := http.Get(mapsURL)
+		if err != nil {
+			return err
+		}
+		defer res.Body.Close()
 
-	if err := json.Unmarshal(body, &maps); err != nil {
-		return err
+		if res.StatusCode > 299 {
+			return fmt.Errorf("PokeAPI returned status %d", res.StatusCode)
+		}
+
+		body, err := io.ReadAll(res.Body)
+		if err != nil {
+			return err
+		}
+
+		if err := json.Unmarshal(body, &maps); err != nil {
+			return err
+		}
+
+		cfg.cache.Add(mapsURL, body)
 	}
 
 	cfg.maps.nextURL = maps.NextURL
@@ -51,4 +59,13 @@ func commandMap(cfg *config) error {
 	}
 
 	return nil
+}
+
+func commandMap(cfg *config) error {
+	mapsURL := cfg.maps.nextURL
+	if mapsURL == "" {
+		return errors.New("No more next maps")
+	}
+
+	return fetchAPI(mapsURL, cfg)
 }
