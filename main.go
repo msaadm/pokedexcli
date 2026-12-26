@@ -39,6 +39,11 @@ func main() {
 				description: "Try to catch the pokemon",
 				callback:    commandCatch,
 			},
+			"inspect": {
+				name:        "inspect",
+				description: "Inspect the pokemon",
+				callback:    commandInspect,
+			},
 		},
 		maps: mapURLs{
 			nextURL:     "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20",
