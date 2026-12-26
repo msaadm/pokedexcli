@@ -18,6 +18,7 @@ type config struct {
 	commands map[string]cliCommand
 	maps     mapURLs
 	cache    *pokecache.Cache
+	pokemons map[string]Pokemon
 }
 
 func cleanInput(text string) []string {

@@ -34,12 +34,18 @@ func main() {
 				description: "Displays the area pokemons",
 				callback:    commandExplore,
 			},
+			"catch": {
+				name:        "catch",
+				description: "Try to catch the pokemon",
+				callback:    commandCatch,
+			},
 		},
 		maps: mapURLs{
 			nextURL:     "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20",
 			previousURL: "",
 		},
-		cache: pokecache.NewCache(5 * time.Minute),
+		cache:    pokecache.NewCache(5 * time.Minute),
+		pokemons: map[string]Pokemon{},
 	}
 	startRepl(&cfg)
 }
